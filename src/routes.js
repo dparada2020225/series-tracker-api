@@ -5,7 +5,25 @@ const { pool } = require('./db');
 // GET /series
 router.get('/series', async (req, res) => {
   try {
-    const { rows } = await pool.query('SELECT * FROM series ORDER BY created_at DESC');
+    const { q, sort, order } = req.query;
+
+    const validSorts = ['title', 'rating', 'created_at', 'genre'];
+    const validOrders = ['asc', 'desc'];
+
+    const sortBy = validSorts.includes(sort) ? sort : 'created_at';
+    const orderBy = validOrders.includes(order?.toLowerCase()) ? order.toUpperCase() : 'DESC';
+
+    let queryText = 'SELECT * FROM series';
+    const params = [];
+
+    if (q && q.trim() !== '') {
+      params.push(`%${q.trim()}%`);
+      queryText += ` WHERE title ILIKE $1`;
+    }
+
+    queryText += ` ORDER BY ${sortBy} ${orderBy}`;
+
+    const { rows } = await pool.query(queryText, params);
     res.json(rows);
   } catch (err) {
     res.status(500).json({ error: 'Error interno del servidor' });
