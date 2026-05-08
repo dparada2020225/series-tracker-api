@@ -5,7 +5,7 @@ const { pool } = require('./db');
 // GET /series
 router.get('/series', async (req, res) => {
   try {
-    const { q, sort, order } = req.query;
+    const { q, sort, order, page, limit } = req.query;
 
     const validSorts = ['title', 'rating', 'created_at', 'genre'];
     const validOrders = ['asc', 'desc'];
@@ -13,18 +13,43 @@ router.get('/series', async (req, res) => {
     const sortBy = validSorts.includes(sort) ? sort : 'created_at';
     const orderBy = validOrders.includes(order?.toLowerCase()) ? order.toUpperCase() : 'DESC';
 
-    let queryText = 'SELECT * FROM series';
+    const pageNum = parseInt(page) > 0 ? parseInt(page) : 1;
+    const limitNum = parseInt(limit) > 0 ? parseInt(limit) : 12;
+    const offset = (pageNum - 1) * limitNum;
+
+    let whereClause = '';
     const params = [];
 
     if (q && q.trim() !== '') {
       params.push(`%${q.trim()}%`);
-      queryText += ` WHERE title ILIKE $1`;
+      whereClause = `WHERE title ILIKE $1`;
     }
 
-    queryText += ` ORDER BY ${sortBy} ${orderBy}`;
+    const countQuery = `SELECT COUNT(*) FROM series ${whereClause}`;
+    const countResult = await pool.query(countQuery, params);
+    const total = parseInt(countResult.rows[0].count);
 
-    const { rows } = await pool.query(queryText, params);
-    res.json(rows);
+    params.push(limitNum);
+    params.push(offset);
+
+    const dataQuery = `
+      SELECT * FROM series 
+      ${whereClause}
+      ORDER BY ${sortBy} ${orderBy}
+      LIMIT $${params.length - 1} OFFSET $${params.length}
+    `;
+
+    const { rows } = await pool.query(dataQuery, params);
+
+    res.json({
+      data: rows,
+      pagination: {
+        total,
+        page: pageNum,
+        limit: limitNum,
+        totalPages: Math.ceil(total / limitNum)
+      }
+    });
   } catch (err) {
     res.status(500).json({ error: 'Error interno del servidor' });
   }
