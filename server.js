@@ -7,6 +7,7 @@ const swaggerSpec = require('./src/swagger');
 
 const { initDB } = require('./src/db');
 const routes = require('./src/routes');
+const ratingsRoutes = require('./src/ratingsRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -20,6 +21,7 @@ app.use(cors({
 app.use(express.json());
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.use('/api', routes);
+app.use('/api', ratingsRoutes);
 
 app.get('/', (req, res) => {
   res.json({ message: 'Series Tracker API corriendo 🚀' });

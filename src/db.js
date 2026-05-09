@@ -21,7 +21,18 @@ const initDB = async () => {
       created_at TIMESTAMP DEFAULT NOW()
     );
   `);
-  console.log('✅ Tabla series lista');
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS ratings (
+      id SERIAL PRIMARY KEY,
+      serie_id INTEGER NOT NULL REFERENCES series(id) ON DELETE CASCADE,
+      score DECIMAL(3,1) NOT NULL CHECK (score >= 0 AND score <= 10),
+      comment TEXT,
+      created_at TIMESTAMP DEFAULT NOW()
+    );
+  `);
+
+  console.log('✅ Tablas listas');
 };
 
 module.exports = { pool, initDB };
