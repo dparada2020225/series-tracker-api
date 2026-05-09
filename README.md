@@ -2,6 +2,10 @@
 
 API REST construida con Node.js, Express y PostgreSQL. Sirve datos en JSON para el cliente de Series Tracker.
 
+## Screenshot
+
+![Series Tracker](screenshot.png)
+
 ## Stack
 - Node.js + Express
 - PostgreSQL
