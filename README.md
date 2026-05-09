@@ -10,7 +10,7 @@ API REST construida con Node.js, Express y PostgreSQL. Sirve datos en JSON para 
 ## Correr en local
 
 1. Clona el repositorio
-2. Crea un archivo `.env` en la raíz con estas variables:
+2. Crea un archivo .env en la raíz con estas variables:
 
 DB_HOST=localhost
 DB_PORT=5432
@@ -34,27 +34,36 @@ La API queda disponible en http://localhost:3000
 | POST | /api/series | Crear una serie |
 | PUT | /api/series/:id | Editar una serie |
 | DELETE | /api/series/:id | Eliminar una serie |
+| GET | /api/series/:id/rating | Obtener ratings de una serie |
+| POST | /api/series/:id/rating | Agregar un rating |
+| DELETE | /api/series/:id/rating/:ratingId | Eliminar un rating |
+
+## Swagger UI
+
+https://series-tracker-api-t5ah.onrender.com/api-docs
 
 ## CORS
 
-CORS (Cross-Origin Resource Sharing) es una política de seguridad del navegador que bloquea peticiones entre orígenes distintos. Se configuró para permitir todos los orígenes durante desarrollo:
-
-Access-Control-Allow-Origin: *
-Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS
-Access-Control-Allow-Headers: Content-Type
+CORS es una política de seguridad del navegador que bloquea peticiones entre orígenes distintos. Se configuró Access-Control-Allow-Origin: * para permitir peticiones desde cualquier origen durante desarrollo.
 
 ## Repositorio Frontend
 
-https://github.com/tu-usuario/series-tracker-frontend
+https://github.com/dparada2020225/series-tracker-client
 
 ## App publicada
 
-https://tu-url.railway.app
+https://dparada2020225.github.io/series-tracker-client/
 
 ## Challenges implementados
 
 - Códigos HTTP correctos (201, 204, 404, 400)
 - Validación server-side con respuestas JSON descriptivas
+- Búsqueda por nombre con ?q=
+- Ordenamiento con ?sort= y ?order=
+- Paginación con ?page= y ?limit=
+- Spec de OpenAPI/Swagger escrita y precisa
+- Swagger UI corriendo desde el backend
+- Sistema de rating con tabla propia y endpoints REST propios
 
 ## Reflexión
 
